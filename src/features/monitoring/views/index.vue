@@ -3,6 +3,7 @@ import DevicesTable from '@/features/monitoring/components/widgets/devices-table
 import ControlGuide from '@/features/spatial-stage/components/control-guide.vue'
 import SpatialStage from '@/features/spatial-stage/components/spatial-stage.vue'
 import { createCameraRegistry } from '@/features/spatial-stage/composables/create-camera-registry'
+import { createSceneRegistry } from '@/features/spatial-stage/composables/create-scene-registry.ts'
 import { useSpatialGateway } from '@/features/spatial-stage/composables/use-spatial-gateway'
 import type { SpatialViewMode } from '@/features/spatial-stage/types/state.type'
 import { toCameraTarget } from '@/features/spatial-stage/utils/device-target'
@@ -14,7 +15,8 @@ import FloorList from '../components/widgets/floor-list.vue'
 
 const entity = useEntityStore()
 const cameraRegistry = createCameraRegistry()
-const gateway = useSpatialGateway(cameraRegistry)
+const sceneRegistry = createSceneRegistry()
+const gateway = useSpatialGateway(cameraRegistry, sceneRegistry)
 
 const selectedDevice = ref<Device | null>(null)
 
@@ -95,6 +97,8 @@ watch(selectedDevice, (newDevice) => {
       @camera-ready="cameraRegistry.register"
       @camera-disposed="cameraRegistry.unregister"
       @scene-ready="gateway.onSceneReady"
+      @marker-api-ready="sceneRegistry.register"
+      @marker-api-disposed="sceneRegistry.unregister"
       class="relative isolate z-0"
     />
 

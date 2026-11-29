@@ -3,6 +3,7 @@ import type { CameraTarget } from '../types/camera.type'
 import type { SpatialCommand, SpatialIntent } from '../types/command.type'
 import type { SpatialViewMode } from '../types/state.type'
 import type { createCameraRegistry } from './create-camera-registry'
+import type { createSceneRegistry } from './create-scene-registry'
 import { useSpatialQueue } from './use-spatial-queue'
 
 type SceneWaiter = {
@@ -13,7 +14,10 @@ type SceneWaiter = {
   reject: (reason: Error) => void
 }
 
-export function useSpatialGateway(cameraRegistry: ReturnType<typeof createCameraRegistry>) {
+export function useSpatialGateway(
+  cameraRegistry: ReturnType<typeof createCameraRegistry>,
+  sceneRegistry: ReturnType<typeof createSceneRegistry>,
+) {
   const viewMode = ref<SpatialViewMode>('3d')
   const buildingId = ref<string | null>(null)
   const floorId = ref<string | null>(null)
@@ -75,6 +79,25 @@ export function useSpatialGateway(cameraRegistry: ReturnType<typeof createCamera
     queue.clear()
   }
 
+  const currentContext = () => ({
+    buildingId: buildingId.value,
+    floorId: floorId.value,
+  })
+
+  const setDeviceColor = (deviceId: string, color: string) =>
+    sceneRegistry.get(viewMode.value)?.setDeviceColor({
+      deviceId,
+      color,
+      context: currentContext(),
+    }) ?? false
+
+  const setFloorColor = (floorId: string, color: string) =>
+    sceneRegistry.get(viewMode.value)?.setFloorColor({
+      floorId,
+      color,
+      context: currentContext(),
+    }) ?? false
+
   return {
     state: readonly({ viewMode, buildingId, floorId }),
     generation: queue.generation,
@@ -83,6 +106,8 @@ export function useSpatialGateway(cameraRegistry: ReturnType<typeof createCamera
     selectBuilding: (id: string | null) => dispatch({ kind: 'SELECT_BUILDING', buildingId: id }),
     selectFloor: (id: string | null) => dispatch({ kind: 'SELECT_FLOOR', floorId: id }),
     moveCamera: (target: CameraTarget) => dispatch({ kind: 'MOVE_CAMERA', target }),
+    setDeviceColor,
+    setFloorColor,
     dispose,
   }
 }

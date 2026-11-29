@@ -6,15 +6,15 @@ export const useColorStore = defineStore('spatial-color', {
   }),
 
   getters: {
-    deviceColor: (state) => (deviceId: string) => state.colors[deviceId],
+    colorOf: (state) => (id: string) => state.colors[id],
   },
 
   actions: {
-    setDeviceColor(deviceId: string, color: string) {
-      this.colors[deviceId] = color
+    setColor(id: string, color: string) {
+      this.colors[id] = color
     },
 
-    setManyDeviceColors(entries: Record<string, string>) {
+    setManyColors(entries: Record<string, string>) {
       Object.assign(this.colors, entries)
     },
 

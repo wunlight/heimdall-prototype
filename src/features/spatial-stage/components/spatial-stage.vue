@@ -4,6 +4,7 @@ import FloorPlan from '@/features/floor-plan/components/floor-plan.vue'
 import type { Device, Floor } from '@/shared/types/entity.type.ts'
 import { computed } from 'vue'
 import type { CameraInstance } from '../types/camera.type.ts'
+import type { SpatialSceneHandle } from '../types/scene.type.ts'
 import type { SpatialViewMode } from '../types/state.type.ts'
 import AmbientBg from './ambient-bg.vue'
 
@@ -19,6 +20,8 @@ const emit = defineEmits<{
   'camera-ready': [instance: CameraInstance]
   'camera-disposed': [mode: SpatialViewMode]
   'scene-ready': [mode: SpatialViewMode, id: string]
+  'marker-api-ready': [api: SpatialSceneHandle]
+  'marker-api-disposed': [mode: SpatialViewMode]
 }>()
 
 const devicesByFloor = computed(() => {
@@ -50,6 +53,8 @@ const activeFloorDevices = computed(() =>
         @camera-ready="(camera) => emit('camera-ready', { mode: '3d', camera })"
         @camera-disposed="emit('camera-disposed', '3d')"
         @scene-ready="(id) => emit('scene-ready', '3d', id)"
+        @marker-api-ready="(api) => emit('marker-api-ready', api)"
+        @marker-api-disposed="() => emit('marker-api-disposed', '3d')"
       />
       <FloorPlan
         v-else-if="viewMode === '2d'"
@@ -58,6 +63,8 @@ const activeFloorDevices = computed(() =>
         @camera-ready="(camera) => emit('camera-ready', { mode: '2d', camera })"
         @camera-disposed="emit('camera-disposed', '2d')"
         @scene-ready="(id) => emit('scene-ready', '2d', id)"
+        @marker-api-ready="(api) => emit('marker-api-ready', api)"
+        @marker-api-disposed="() => emit('marker-api-disposed', '2d')"
       />
     </div>
   </div>
