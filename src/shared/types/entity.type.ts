@@ -1,4 +1,4 @@
-export type StatusType = 'normal' | 'offline' | 'warning' | 'alarm'
+import type { StatusType } from './entity-state.type'
 
 export interface Building {
   id: string
