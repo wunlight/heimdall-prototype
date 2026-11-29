@@ -25,6 +25,8 @@ export interface Device {
 
 export interface DeviceEvent {
   id: string
+  building_id: string
+  floor_id: string
   device_id: string
   type: StatusType
   created_at: number
