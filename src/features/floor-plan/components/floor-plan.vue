@@ -80,6 +80,7 @@ const initialize = () => {
     setDeviceColor: ({ deviceId, color, context }) => {
       if (!context.floorId) return
       scenes.setDeviceMarkerColor(context.floorId, deviceId, color)
+      colorStore.setColor(deviceId, color)
     },
     setFloorColor: () => {},
   })

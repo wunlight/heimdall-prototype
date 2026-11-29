@@ -77,10 +77,12 @@ const initialize = () => {
     setDeviceColor: ({ deviceId, color, context }) => {
       if (!context.buildingId || !context.floorId) return
       scenes.setDeviceMarkerColor(context.buildingId, context.floorId, deviceId, color)
+      colorStore.setColor(deviceId, color)
     },
     setFloorColor: ({ color, context }) => {
       if (!context.buildingId || !context.floorId) return
       scenes.setFloorSpaceColor(context.buildingId, context.floorId, color)
+      colorStore.setColor(context.floorId, color)
     },
   })
 }
