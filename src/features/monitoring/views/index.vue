@@ -208,12 +208,12 @@ watch(selectedDevice, (newDevice) => {
           class="aspect-square pointer-events-auto"
           @click="playRandomScenario"
         />
-        <Button
+        <!-- <Button
           icon="icon-[tabler--flask]"
           severity="contrast"
           :disabled="player.isPlaying.value"
           class="aspect-square pointer-events-auto"
-        />
+        /> -->
       </div>
       <ControlGuide />
     </div>
