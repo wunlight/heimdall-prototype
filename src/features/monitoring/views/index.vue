@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import DevicesTable from '@/features/monitoring/components/widgets/devices-table.vue'
+import { createDeviceEventSimulator } from '@/features/simulation/composables/create-event-simulator.ts'
+import { useEventSimulationProcessor } from '@/features/simulation/composables/use-event-simulation-processor.ts'
 import ControlGuide from '@/features/spatial-stage/components/control-guide.vue'
 import SpatialStage from '@/features/spatial-stage/components/spatial-stage.vue'
 import { createCameraRegistry } from '@/features/spatial-stage/composables/create-camera-registry'
@@ -9,14 +11,20 @@ import type { SpatialViewMode } from '@/features/spatial-stage/types/state.type'
 import { toCameraTarget } from '@/features/spatial-stage/utils/device-target'
 import { useEntityStore } from '@/shared/stores/entity.store'
 import type { Device, Floor } from '@/shared/types/entity.type'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import BuildingList from '../components/widgets/building-list.vue'
 import FloorList from '../components/widgets/floor-list.vue'
 
 const entity = useEntityStore()
+
 const cameraRegistry = createCameraRegistry()
 const sceneRegistry = createSceneRegistry()
 const gateway = useSpatialGateway(cameraRegistry, sceneRegistry)
+
+const simulator = createDeviceEventSimulator()
+const processor = useEventSimulationProcessor(gateway)
+
+let unsubSimulation: (() => void) | undefined
 
 const selectedDevice = ref<Device | null>(null)
 
@@ -69,6 +77,12 @@ const selectBuilding = (bId: string) => {
 onMounted(() => {
   const defaultFloor = Object.values(entity.floors)[0]
   if (defaultFloor) selectBuilding(defaultFloor.building_id)
+  unsubSimulation = simulator.subscribe(processor.enqueue)
+})
+
+onUnmounted(() => {
+  unsubSimulation?.()
+  processor.reset()
 })
 
 watch(selectedDevice, (newDevice) => {
@@ -161,6 +175,21 @@ watch(selectedDevice, (newDevice) => {
         </div>
       </div>
     </div>
-    <ControlGuide class="absolute right-3 bottom-3 z-1" />
+
+    <div class="flex flex-col items-end gap-4 absolute right-3 bottom-3 z-1">
+      <div class="flex gap-2">
+        <Button
+          icon="icon-[tabler--player-play]"
+          severity="contrast"
+          class="aspect-square pointer-events-auto"
+        />
+        <Button
+          icon="icon-[tabler--flask]"
+          severity="contrast"
+          class="aspect-square pointer-events-auto"
+        />
+      </div>
+      <ControlGuide />
+    </div>
   </div>
 </template>
