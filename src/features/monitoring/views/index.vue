@@ -1,20 +1,41 @@
 <script setup lang="ts">
 import DevicesTable from '@/features/monitoring/components/widgets/devices-table.vue'
+import { createDeviceEvent } from '@/features/simulation/composables/create-device-event.ts'
+import { createDeviceEventSimulator } from '@/features/simulation/composables/create-event-simulator.ts'
+import { useEventSequencePlayer } from '@/features/simulation/composables/use-event-sequence-player.ts'
+import { useEventSimulationProcessor } from '@/features/simulation/composables/use-event-simulation-processor.ts'
+import { eventScenarios } from '@/features/simulation/constants/event-scenarios.ts'
+import { pickRandomScenario } from '@/features/simulation/utils/scenario.ts'
 import ControlGuide from '@/features/spatial-stage/components/control-guide.vue'
 import SpatialStage from '@/features/spatial-stage/components/spatial-stage.vue'
 import { createCameraRegistry } from '@/features/spatial-stage/composables/create-camera-registry'
+import { createSceneRegistry } from '@/features/spatial-stage/composables/create-scene-registry.ts'
 import { useSpatialGateway } from '@/features/spatial-stage/composables/use-spatial-gateway'
 import type { SpatialViewMode } from '@/features/spatial-stage/types/state.type'
 import { toCameraTarget } from '@/features/spatial-stage/utils/device-target'
 import { useEntityStore } from '@/shared/stores/entity.store'
 import type { Device, Floor } from '@/shared/types/entity.type'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import BuildingList from '../components/widgets/building-list.vue'
 import FloorList from '../components/widgets/floor-list.vue'
 
 const entity = useEntityStore()
+
 const cameraRegistry = createCameraRegistry()
-const gateway = useSpatialGateway(cameraRegistry)
+const sceneRegistry = createSceneRegistry()
+const gateway = useSpatialGateway(cameraRegistry, sceneRegistry)
+
+const simulator = createDeviceEventSimulator()
+const processor = useEventSimulationProcessor(gateway)
+const player = useEventSequencePlayer({
+  emit: simulator.emit,
+  createEvent: createDeviceEvent,
+  onError: (reason, step) => {
+    console.error('Failed to create event:', reason, step)
+  },
+})
+
+let unsubSimulation: (() => void) | undefined
 
 const selectedDevice = ref<Device | null>(null)
 
@@ -64,9 +85,27 @@ const selectBuilding = (bId: string) => {
   }
 }
 
+const playRandomScenario = () => {
+  const scenario = pickRandomScenario(eventScenarios)
+  if (!scenario) {
+    console.warn('No event scenarios available')
+    return
+  }
+
+  player.play(scenario)
+}
+
 onMounted(() => {
   const defaultFloor = Object.values(entity.floors)[0]
   if (defaultFloor) selectBuilding(defaultFloor.building_id)
+  unsubSimulation = simulator.subscribe((e) => {
+    processor.enqueue(e)
+  })
+})
+
+onUnmounted(() => {
+  unsubSimulation?.()
+  processor.reset()
 })
 
 watch(selectedDevice, (newDevice) => {
@@ -95,6 +134,8 @@ watch(selectedDevice, (newDevice) => {
       @camera-ready="cameraRegistry.register"
       @camera-disposed="cameraRegistry.unregister"
       @scene-ready="gateway.onSceneReady"
+      @marker-api-ready="sceneRegistry.register"
+      @marker-api-disposed="sceneRegistry.unregister"
       class="relative isolate z-0"
     />
 
@@ -157,6 +198,24 @@ watch(selectedDevice, (newDevice) => {
         </div>
       </div>
     </div>
-    <ControlGuide class="absolute right-3 bottom-3 z-1" />
+
+    <div class="flex flex-col items-end gap-4 absolute right-3 bottom-3 z-1">
+      <div class="flex gap-2">
+        <Button
+          icon="icon-[tabler--player-play]"
+          severity="contrast"
+          :disabled="player.isPlaying.value"
+          class="aspect-square pointer-events-auto"
+          @click="playRandomScenario"
+        />
+        <!-- <Button
+          icon="icon-[tabler--flask]"
+          severity="contrast"
+          :disabled="player.isPlaying.value"
+          class="aspect-square pointer-events-auto"
+        /> -->
+      </div>
+      <ControlGuide />
+    </div>
   </div>
 </template>

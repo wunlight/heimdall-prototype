@@ -1,4 +1,4 @@
-import type { StatusType } from './entity.type'
+export type StatusType = 'normal' | 'offline' | 'warning' | 'alarm'
 
 export type StatusCounts = Record<StatusType, number>
 

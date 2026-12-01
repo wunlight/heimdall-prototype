@@ -217,7 +217,7 @@ const setFloorSpaceColor = (
   color: THREE.ColorRepresentation,
 ) => {
   const space = getScene(buildingId)?.floorSpaces.get(floorId)
-  if (!space) return false
+  if (!space) return
 
   ;(space.material as THREE.MeshBasicMaterial).color.set(color)
   space.children.forEach((child) => {
@@ -225,7 +225,7 @@ const setFloorSpaceColor = (
       ;(child.material as THREE.LineBasicMaterial).color.set(color)
     }
   })
-  return true
+  return
 }
 
 const setDeviceMarkerColor = (
@@ -235,10 +235,10 @@ const setDeviceMarkerColor = (
   color: THREE.ColorRepresentation,
 ) => {
   const marker = getScene(buildingId)?.deviceMarkers.get(floorId)?.get(deviceId)
-  if (!marker) return false
+  if (!marker) return
 
   ;(marker.material as THREE.MeshBasicMaterial).color.set(color)
-  return true
+  return
 }
 
 const disposeMaterial = (material: THREE.Material) => {

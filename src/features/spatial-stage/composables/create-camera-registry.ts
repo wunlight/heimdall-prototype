@@ -3,7 +3,7 @@ import type { useFloorCamera } from '@/features/floor-plan/composables/use-camer
 import type { CameraInstance } from '../types/camera.type'
 import type { SpatialViewMode } from '../types/state.type'
 
-export interface CameraByMode {
+interface CameraByMode {
   '3d': ReturnType<typeof useBuildingCamera>
   '2d': ReturnType<typeof useFloorCamera>
 }

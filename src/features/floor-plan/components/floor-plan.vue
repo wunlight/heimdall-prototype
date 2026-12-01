@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useColorStore } from '@/features/spatial-stage/stores/color.store'
+import type { SpatialSceneHandle } from '@/features/spatial-stage/types/scene.type'
 import type { Device, Floor } from '@/shared/types/entity.type'
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useFloorCamera } from '../composables/use-camera'
@@ -15,6 +16,8 @@ const emit = defineEmits<{
   'camera-ready': [camera: ReturnType<typeof useFloorCamera>]
   'camera-disposed': []
   'scene-ready': [floorId: string]
+  'marker-api-ready': [api: SpatialSceneHandle]
+  'marker-api-disposed': []
 }>()
 
 const colorStore = useColorStore()
@@ -52,7 +55,7 @@ const showFloor = async (floor: Floor) => {
     if (scenes.isFloorLoading(floor.id)) {
       await waitUntilSceneReady(floor.id)
     } else if (!scenes.hasFloorScene(floor.id)) {
-      await scenes.renderFloorScene(floor, props.devices, colorStore.deviceColor)
+      await scenes.renderFloorScene(floor, props.devices, colorStore.colorOf)
     }
     attachFloor(floor)
     emit('scene-ready', floor.id)
@@ -71,6 +74,17 @@ const initialize = () => {
 
   camera = useFloorCamera(renderer.map)
   emit('camera-ready', camera)
+
+  emit('marker-api-ready', {
+    mode: '2d',
+    setDeviceColor: ({ deviceId, color, context }) => {
+      if (!context.floorId) return
+      scenes.setDeviceMarkerColor(context.floorId, deviceId, color)
+      colorStore.setColor(deviceId, color)
+    },
+    setFloorColor: () => {},
+  })
+
   isReady.value = true
 }
 
@@ -81,6 +95,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  emit('marker-api-disposed')
   emit('camera-disposed')
   camera?.dispose()
   camera = null

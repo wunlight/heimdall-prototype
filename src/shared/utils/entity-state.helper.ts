@@ -1,5 +1,5 @@
+import type { StatusType } from '../types/entity-state.type'
 import { PRIORITY, type StatusAggregate, type StatusCounts } from '../types/entity-state.type'
-import type { StatusType } from '../types/entity.type'
 
 export const createAggregate = (): StatusAggregate => ({
   counts: { normal: 0, offline: 0, warning: 0, alarm: 0 },

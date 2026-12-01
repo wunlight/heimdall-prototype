@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { Device, StatusType } from '@/shared/types/entity.type'
+import type { StatusType } from '@/shared/types/entity-state.type'
+import type { Device } from '@/shared/types/entity.type'
 
 defineProps<{
   devices: Device[]
