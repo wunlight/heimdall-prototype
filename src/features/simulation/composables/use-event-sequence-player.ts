@@ -1,22 +1,15 @@
 import type { DeviceEvent } from '@/shared/types/entity.type'
 import { ref } from 'vue'
-
-interface EventSequenceStep {
-  id: string
-  deviceId: string
-  status: DeviceEvent['type']
-  delayMs: number
-}
-
-interface EventSequence {
-  id: string
-  name: string
-  steps: EventSequenceStep[]
-}
+import type {
+  EventCreationResult,
+  EventSequence,
+  EventSequenceStep,
+} from '../types/simulation-event.type'
 
 interface PlayerOptions {
   emit: (event: DeviceEvent) => void
-  createEvent: (step: EventSequenceStep, seq: number) => DeviceEvent
+  createEvent: (step: EventSequenceStep, seq: number) => EventCreationResult
+  onError?: (reason: string, step: EventSequenceStep) => void
 }
 
 export function useEventSequencePlayer(options: PlayerOptions) {
@@ -48,7 +41,6 @@ export function useEventSequencePlayer(options: PlayerOptions) {
 
     sequence = nextSequence
     isPlaying.value = true
-    seq = 0
 
     const currentRun = runId
 
@@ -60,16 +52,25 @@ export function useEventSequencePlayer(options: PlayerOptions) {
 
       const step = sequence.steps[currentIndex.value]
       if (!step) {
-        console.warn('sequence step not found')
+        options.onError?.('Sequence step not found', sequence.steps[currentIndex.value]!)
+        currentIndex.value++
+        executeNext()
         return
       }
+      console.log(step)
 
       timer = setTimeout(() => {
         if (currentRun !== runId) return
 
-        options.emit(options.createEvent(step, seq++))
-        currentIndex.value++
+        const result = options.createEvent(step, seq)
+        if (result.success) {
+          options.emit(result.event)
+          seq++
+        } else {
+          options.onError?.(result.reason, step)
+        }
 
+        currentIndex.value++
         executeNext()
       }, step.delayMs)
     }

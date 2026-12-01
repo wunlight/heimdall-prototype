@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import DevicesTable from '@/features/monitoring/components/widgets/devices-table.vue'
+import { createDeviceEvent } from '@/features/simulation/composables/create-device-event.ts'
 import { createDeviceEventSimulator } from '@/features/simulation/composables/create-event-simulator.ts'
+import { useEventSequencePlayer } from '@/features/simulation/composables/use-event-sequence-player.ts'
 import { useEventSimulationProcessor } from '@/features/simulation/composables/use-event-simulation-processor.ts'
+import { eventScenarios } from '@/features/simulation/constants/event-scenarios.ts'
+import { pickRandomScenario } from '@/features/simulation/utils/scenario.ts'
 import ControlGuide from '@/features/spatial-stage/components/control-guide.vue'
 import SpatialStage from '@/features/spatial-stage/components/spatial-stage.vue'
 import { createCameraRegistry } from '@/features/spatial-stage/composables/create-camera-registry'
@@ -23,6 +27,13 @@ const gateway = useSpatialGateway(cameraRegistry, sceneRegistry)
 
 const simulator = createDeviceEventSimulator()
 const processor = useEventSimulationProcessor(gateway)
+const player = useEventSequencePlayer({
+  emit: simulator.emit,
+  createEvent: createDeviceEvent,
+  onError: (reason, step) => {
+    console.error('Failed to create event:', reason, step)
+  },
+})
 
 let unsubSimulation: (() => void) | undefined
 
@@ -74,10 +85,22 @@ const selectBuilding = (bId: string) => {
   }
 }
 
+const playRandomScenario = () => {
+  const scenario = pickRandomScenario(eventScenarios)
+  if (!scenario) {
+    console.warn('No event scenarios available')
+    return
+  }
+
+  player.play(scenario)
+}
+
 onMounted(() => {
   const defaultFloor = Object.values(entity.floors)[0]
   if (defaultFloor) selectBuilding(defaultFloor.building_id)
-  unsubSimulation = simulator.subscribe(processor.enqueue)
+  unsubSimulation = simulator.subscribe((e) => {
+    processor.enqueue(e)
+  })
 })
 
 onUnmounted(() => {
@@ -181,11 +204,14 @@ watch(selectedDevice, (newDevice) => {
         <Button
           icon="icon-[tabler--player-play]"
           severity="contrast"
+          :disabled="player.isPlaying.value"
           class="aspect-square pointer-events-auto"
+          @click="playRandomScenario"
         />
         <Button
           icon="icon-[tabler--flask]"
           severity="contrast"
+          :disabled="player.isPlaying.value"
           class="aspect-square pointer-events-auto"
         />
       </div>
