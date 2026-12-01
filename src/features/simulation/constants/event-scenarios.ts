@@ -7,25 +7,25 @@ export const eventScenarios: EventSequence[] = [
     steps: [
       {
         id: 'smoke-01',
-        deviceId: 'bldg_1_flr_1_dev_1',
+        deviceId: 'bldg_5_flr_1_dev_3',
         status: 'warning',
         delayMs: 0,
       },
       {
         id: 'smoke-02',
-        deviceId: 'bldg_1_flr_1_dev_2',
+        deviceId: 'bldg_2_flr_1_dev_2',
         status: 'alarm',
         delayMs: 4000,
       },
       {
         id: 'smoke-03',
-        deviceId: 'bldg_1_flr_1_dev_3',
+        deviceId: 'bldg_1_flr_1_dev_1',
         status: 'alarm',
         delayMs: 7000,
       },
       {
         id: 'smoke-04',
-        deviceId: 'bldg_1_flr_1_dev_1',
+        deviceId: 'bldg_6_flr_1_dev_4',
         status: 'normal',
         delayMs: 15000,
       },
@@ -38,25 +38,25 @@ export const eventScenarios: EventSequence[] = [
     steps: [
       {
         id: 'heat-01',
-        deviceId: 'bldg_1_flr_1_dev_1',
+        deviceId: 'bldg_7_flr_1_dev_5',
         status: 'warning',
         delayMs: 0,
       },
       {
         id: 'heat-02',
-        deviceId: 'bldg_1_flr_1_dev_1',
+        deviceId: 'bldg_7_flr_1_dev_3',
         status: 'alarm',
         delayMs: 6000,
       },
       {
         id: 'heat-03',
-        deviceId: 'bldg_1_flr_1_dev_4',
+        deviceId: 'bldg_5_flr_1_dev_4',
         status: 'alarm',
         delayMs: 9000,
       },
       {
         id: 'heat-04',
-        deviceId: 'bldg_1_flr_1_dev_1',
+        deviceId: 'bldg_5_flr_1_dev_4',
         status: 'normal',
         delayMs: 20000,
       },

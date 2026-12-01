@@ -79,23 +79,27 @@ export function useSpatialGateway(
     queue.clear()
   }
 
-  const currentContext = () => ({
-    buildingId: buildingId.value,
-    floorId: floorId.value,
-  })
+  const setDeviceColor = (buildingId: string, floorId: string, deviceId: string, color: string) => {
+    return (
+      sceneRegistry.get(viewMode.value)?.setDeviceColor({
+        deviceId,
+        color,
+        context: {
+          buildingId,
+          floorId,
+        },
+      }) ?? false
+    )
+  }
 
-  const setDeviceColor = (deviceId: string, color: string) =>
-    sceneRegistry.get(viewMode.value)?.setDeviceColor({
-      deviceId,
-      color,
-      context: currentContext(),
-    }) ?? false
-
-  const setFloorColor = (floorId: string, color: string) =>
+  const setFloorColor = (buildingId: string, floorId: string, color: string) =>
     sceneRegistry.get(viewMode.value)?.setFloorColor({
       floorId,
       color,
-      context: currentContext(),
+      context: {
+        buildingId,
+        floorId,
+      },
     }) ?? false
 
   return {

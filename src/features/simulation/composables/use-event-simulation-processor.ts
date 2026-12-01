@@ -18,17 +18,15 @@ export function useEventSimulationProcessor(gateway: ReturnType<typeof useSpatia
 
     lastSeq = event.seq
 
-    if (gateway.state.buildingId !== event.building_id) {
-      gateway.selectBuilding(event.building_id)
-    }
-
-    if (gateway.state.viewMode === '2d' && gateway.state.floorId !== event.floor_id) {
-      gateway.selectFloor(event.floor_id)
-    }
-
+    gateway.selectBuilding(event.building_id)
+    gateway.selectFloor(event.floor_id)
     gateway.moveCamera(toCameraTarget(gateway.state.viewMode, device, floor))
-
-    gateway.setDeviceColor(event.device_id, resolveStatusColor(event.type))
+    gateway.setDeviceColor(
+      floor.building_id,
+      floor.id,
+      event.device_id,
+      resolveStatusColor(event.type),
+    )
   }
 
   const reset = () => {
